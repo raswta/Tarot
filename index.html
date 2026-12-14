@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فال تاروت ۷۸ کارتی</title>
+<meta name="claude:search" content="A Persian tarot reading page with the 78-card deck. You write an intention, pick six cards from thirty spread out, and receive a detailed AI-written reading for feelings, desires, fears, support, obstacles and outcome, with Rider-Waite images. Dark mystical look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://js.puter.com/v2/"></script>
+<style>
+:root{color-scheme:dark;--bg:#120c1f;--tx:#f1e9ff;--gold:#e6c36a;--mut:#a99bc7;--pn:#1e1433;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#2a1850,var(--bg) 70%) fixed;color:var(--tx);font-family:'Vazirmatn',Tahoma,sans-serif;min-height:100vh;line-height:2}
+main{max-width:820px;margin:auto;padding:20px 14px 60px;text-align:center}
+h1{color:var(--gold);font-weight:800;margin:6px 0}
+p.s{color:var(--mut);margin:0 0 14px}
+textarea{width:100%;background:var(--pn);color:var(--tx);border:1px solid #4b3a77;border-radius:12px;padding:12px;font:inherit;resize:vertical;min-height:90px}
+button{background:var(--gold);color:#2a1a00;border:0;border-radius:24px;padding:10px 26px;font:inherit;font-weight:800;cursor:pointer;margin:12px 4px}
+button.g{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+.hide{display:none}
+.fan{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,62px));gap:8px;justify-content:center;padding:14px 4px 20px;direction:ltr}
+.back,.face{border-radius:10px;border:2px solid var(--gold)}
+.fan .back{width:100%;aspect-ratio:7/12;border-width:1.5px;border-radius:7px;cursor:pointer;transition:transform .2s;position:relative}
+.back{background:repeating-conic-gradient(from 0deg,#3b2470 0 15deg,#24154a 0 30deg);display:flex;align-items:center;justify-content:center;font-size:26px;color:var(--gold)}
+.fan .back:hover{transform:translateY(-4px)}
+.fan .back.sel{transform:translateY(-6px);box-shadow:0 0 10px var(--gold);border-color:#fff}
+.fan .back .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--gold);background:#0009;border-radius:5px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.slot .lab{color:var(--gold);font-weight:800;font-size:14px;line-height:1.5;margin-bottom:6px}
+.slot .lab small{display:block;color:var(--mut);font-weight:400;font-size:11px;min-height:34px}
+.flip{perspective:700px}
+.inner{transition:transform .9s;transform-style:preserve-3d;position:relative;width:100%;aspect-ratio:7/12}
+.inner.on{transform:rotateY(180deg)}
+.inner>div{position:absolute;inset:0;backface-visibility:hidden}
+.inner .face{transform:rotateY(180deg);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.face .em{font-size:clamp(15px,4.6vw,22px);font-weight:800;text-align:center;padding:0 6px;line-height:1.5}
+.face .nm{font-size:11px;font-weight:700;direction:ltr;text-align:center;padding:0 4px}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.face.rev img,.face.rev .em{transform:rotate(180deg)}
+.read{display:grid;gap:12px;text-align:right}
+.box{background:var(--pn);border:1px solid #4b3a77;border-radius:14px;padding:14px 18px}
+.box h3{margin:0 0 2px;color:var(--gold);font-size:17px;font-weight:800}
+.box small{color:var(--mut)}
+.box p{margin:8px 0 0}
+.int{border-color:var(--gold)}
+.load{color:var(--gold);text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>فال تاروت</h1>
+<p class="s">نیتت را بنویس، شش کارت انتخاب کن و بگذار کارت‌ها با تو حرف بزنند</p>
+
+<section id="s1">
+<textarea id="intent" placeholder="نیتت چیست؟ هرچه دقیق‌تر بنویسی، تفسیر دقیق‌تر می‌شود. مثلاً: می‌خواهم بدانم کانال یوتیوبم تا پایان سال رشد می‌کند یا نه"></textarea>
+<button id="go">کارت‌ها را پخش کن</button>
+
+</section>
+
+<section id="s2" class="hide">
+<p class="s" id="hint"></p>
+<div class="fan" id="fan"></div>
+<button id="read" disabled>فال بگیر</button>
+<button class="g" id="shuf">دوباره بُر بزن</button>
+</section>
+
+<section id="s3" class="hide">
+<div class="box" id="itBox"></div>
+<div class="row" id="slots"></div>
+<div class="read" id="out"></div>
+<button id="again">فال جدید</button>
+</section>
+</main>
+
+<script>
+const W=f=>"https://commons.wikimedia.org/wiki/Special:FilePath/"+f+".jpg?width=360";
+// [num,en,fa,emoji,hue,file,keyword,upright,reversed,advice,element]
+const C=[
+[0,"The Fool","دیوانه","",50,"RWS_Tarot_00_Fool","آغاز تازه و بی‌باکی","شروعی بدون بار گذشته و اعتماد به مسیر","جسارتِ بدون فکر، یا ترس از برداشتن اولین قدم","یک قدم کوچک و واقعی بردار؛ لازم نیست همه‌چیز را از قبل بدانی","a"],
+[1,"The Magician","شعبده‌باز","",15,"RWS_Tarot_01_Magician","اراده و خلاقیت","تو همه‌ی ابزار لازم را داری و می‌توانی ایده را به واقعیت تبدیل کنی","پراکندگی و حواس‌پرتی؛ انرژی‌ات دارد هدر می‌رود","یک هدف انتخاب کن و تمرکزت را روی آن بگذار","a"],
+[2,"The High Priestess","کاهنه‌ی اعظم","",240,"RWS_Tarot_02_High_Priestess","شهود و رازِ پنهان","پاسخ‌ها درونی و پنهان‌اند و با گوش دادن به شهودت آشکار می‌شوند","نادیده گرفتن حس درونی، یا رازی که هنوز گفته نشده","چند روز آرام باش و ببین دلت واقعاً چه می‌گوید","w"],
+[3,"The Empress","امپراتریس","",330,"RWS_Tarot_03_Empress","فراوانی و پرورش","رشد و نتیجه‌ی مراقبت؛ چیزی که کاشته‌ای دارد به بار می‌نشیند","وابستگی، بی‌توجهی به خود یا رشدی که متوقف شده است","از خودت و کارت مراقبت کن؛ رشد به زمان نیاز دارد","e"],
+[4,"The Emperor","امپراتور","",5,"RWS_Tarot_04_Emperor","نظم و ساختار","پایداری، برنامه‌ریزی و رهبری‌ای که به نتیجه می‌رسد","سخت‌گیری، کنترل بیش از حد یا بی‌نظمی","برای هدفت یک برنامه‌ی مشخص بنویس","f"],
+[5,"The Hierophant","کاهن اعظم","",35,"RWS_Tarot_05_Hierophant","آموزش و سنت","یادگیری از استاد یا روشی که پیش‌تر جواب داده است","شکستن قالب‌ها و انتخاب مسیر شخصی","از کسی که راه را رفته مشورت بگیر، اما تصمیم نهایی با خودت است","e"],
+[6,"The Lovers","عاشقان","",335,"RWS_Tarot_06_Lovers","انتخاب و پیوند","هماهنگی و انتخابی که با ارزش‌های درونی‌ات یکی است","دودلی و انتخابی که از روی ترس گرفته شده","ببین کدام انتخاب با ارزش‌هایت هماهنگ است، نه با فشار دیگران","a"],
+[7,"The Chariot","ارابه","",200,"RWS_Tarot_07_Chariot","اراده‌ی پیروز","پیشروی با تمرکز و کنترل، و رسیدن به پیروزی","بی‌جهت بودن، از دست رفتن کنترل یا کشمکش میان دو نیرو","جهتت را مشخص کن، بعد با تمام قدرت حرکت کن","w"],
+[8,"Strength","قدرت","",30,"RWS_Tarot_08_Strength","شجاعتِ آرام","قدرت واقعی از صبر، مهربانی و پایداری می‌آید","شک به خود، خستگی یا سرکوب احساسات","با خودت مهربان باش؛ قدرتت در آرامش توست","f"],
+[9,"The Hermit","گوشه‌نشین","",260,"RWS_Tarot_09_Hermit","درون‌نگری","دوره‌ی تفکر و جست‌وجوی درونی برای یافتن چراغ راه","انزوای بیش از حد و دوری از دیگران","برای فکر کردن وقت بگذار، اما تنها نمان","e"],
+[10,"Wheel of Fortune","چرخ بخت","",45,"RWS_Tarot_10_Wheel_of_Fortune","چرخش سرنوشت","فرصتی ناگهانی و تغییر شرایط به نفع تو","دوره‌ای ناخوشایند اما موقت؛ هر چرخه‌ای می‌چرخد","با تغییر مقاومت نکن و با آن همراه شو","f"],
+[11,"Justice","عدالت","",190,"RWS_Tarot_11_Justice","حقیقت و تعادل","نتیجه‌ی منطقی کارهایت؛ آنچه کاشته‌ای درو می‌کنی","بی‌انصافی، فرار از مسئولیت یا خودفریبی","صادقانه به انتخاب‌های گذشته‌ات نگاه کن","a"],
+[12,"The Hanged Man","مرد آویزان","",170,"RWS_Tarot_12_Hanged_Man","مکث و نگاه تازه","دیدن موضوع از زاویه‌ای تازه و صبری هوشمندانه","معطل ماندن بی‌دلیل و ترس از تصمیم گرفتن","اگر گیر کرده‌ای، زاویه‌ی نگاهت را عوض کن","w"],
+[13,"Death","مرگ","",280,"RWS_Tarot_13_Death","پایان و دگرگونی","بسته شدن یک فصل برای باز شدن فصلی تازه (نه مرگ واقعی)","چسبیدن به گذشته و مقاومت در برابر تغییر","آنچه دیگر کار نمی‌کند را رها کن","w"],
+[14,"Temperance","اعتدال","",160,"RWS_Tarot_14_Temperance","اعتدال و صبر","تعادل، ترکیب درست و پیشرفتی آرام و پایدار","افراط، عجله یا بی‌تعادلی","ریتم کار و استراحتت را دوباره تنظیم کن","f"],
+[15,"The Devil","شیطان","",0,"RWS_Tarot_15_Devil","وابستگی و وسوسه","عادت یا باوری که تو را اسیر کرده؛ زنجیرها بیشتر ذهنی‌اند","رها شدن از یک الگوی بد و پس گرفتن قدرت","ببین چه چیزی کنترلت می‌کند و چگونه می‌توانی از آن فاصله بگیری","e"],
+[16,"The Tower","برج","",10,"RWS_Tarot_16_Tower","فروپاشی و رهایی","فرو ریختن چیزی که پایه‌ی محکمی نداشت؛ سخت است اما رهایی‌بخش","ترس از تغییر، یا تکان‌های کوچکی که نادیده گرفته‌ای","روی ساختن چیزی محکم‌تر تمرکز کن","f"],
+[17,"The Star","ستاره","",210,"RWS_Tarot_17_Star","امید و التیام","امید، الهام و آرامش پس از دوره‌ای سخت","ناامیدی موقت و از دست دادن ایمان","به خودت و آینده اعتماد کن؛ مسیر دارد روشن می‌شود","a"],
+[18,"The Moon","ماه","",250,"RWS_Tarot_18_Moon","ابهام و ناخودآگاه","موقعیتی مبهم که ترس و خیال در آن پررنگ است؛ همه‌چیز آنطور که به نظر می‌رسد نیست","روشن شدن تدریجی ابهام و آشکار شدن حقیقت","تا وضعیت روشن نشده، تصمیم بزرگ نگیر","w"],
+[19,"The Sun","خورشید","",48,"RWS_Tarot_19_Sun","شادی و موفقیت","روشنایی، موفقیت و انرژی مثبت","شادی‌ای که دیرتر از انتظار می‌رسد","موفقیت نزدیک است؛ دیده شدن را بپذیر","f"],
+[20,"Judgement","داوری","",300,"RWS_Tarot_20_Judgement","بیداری و بخشش","شنیدن ندای درون، بخشیدن گذشته و آغازی دوباره","خودسرزنشی و نشنیدن ندای درون","خودت را ببخش و به ندای درونت پاسخ بده","f"],
+[21,"The World","جهان","",140,"RWS_Tarot_21_World","تکمیل و کامل شدن","پایان موفق یک چرخه و رسیدن به هدف","کاری نیمه‌تمام؛ فقط یک قدم آخر مانده است","رهایش نکن و آخرین قدم را کامل کن","e"]
+];
+// آرکان کوچک: ۴ خاندان × ۱۴ مرتبه
+const S=[
+["Wands","عصا","",25,"f","Wands","کار، اراده و انگیزه"],
+["Cups","جام","",200,"w","Cups","احساسات و روابط"],
+["Swords","شمشیر","",255,"a","Swords","فکر، تصمیم و گفت‌وگو"],
+["Pentacles","سکه","",120,"e","Pents","پول، سلامت و زندگی روزمره"]
+];
+// [english, persian, keyword, upright, reversed, advice]
+const R=[
+["Ace","آس","جرقه‌ی آغاز","فرصت و انرژی تازه‌ای به سمتت آمده است","فرصتی هست اما هنوز آماده‌ی استفاده از آن نیستی یا به تأخیر افتاده","اولین قدم را بردار"],
+["Two","دو","انتخاب و تعادل","میان دو راه یا دو نیرو سبک‌سنگین می‌کنی و به تصمیم نزدیک می‌شوی","تردیدی طولانی یا بی‌تعادلی میان خواسته‌ها","معیارهایت را بنویس و تصمیم بگیر"],
+["Three","سه","رشد و همکاری","تلاش‌های اولیه نتیجه داده و رشد شروع شده است، شاید با کمک دیگران","کندی، ناهماهنگی یا نبودِ حمایت","از دیگران کمک بخواه"],
+["Four","چهار","ثبات و مکث","دوره‌ای از استراحت و پایداری؛ پایه‌ات دارد محکم می‌شود","رکود و کسالت؛ ثبات تبدیل به گیر کردن شده است","کمی استراحت کن، اما در جا نزن"],
+["Five","پنج","چالش و کشمکش","رقابت یا اختلافی در کار است؛ سخت است اما درس دارد","کشمکش دارد تمام می‌شود یا از درگیری فاصله می‌گیری","انرژیت را روی نبردهای ارزشمند بگذار"],
+["Six","شش","عبور و آرامش","عبور از دوره‌ی سخت به آرامش، همراه با کمک یا پاداش","گذشته هنوز رهایت نکرده یا کمک‌ها یک‌طرفه است","گذشته را رها کن و جلو برو"],
+["Seven","هفت","ایستادگی و ارزیابی","باید از موضعت دفاع کنی یا نتیجه‌ی تلاشت را بسنجی","خستگی، شک یا راهبردی که جواب نمی‌دهد","روش خودت را بازبینی کن"],
+["Eight","هشت","حرکت و تمرین","پیشرفتی سریع یا تمرینی پیوسته برای تسلط","عجله، بی‌نظمی یا تأخیر","سرعتت را منظم کن"],
+["Nine","نه","نزدیک به خط پایان","تقریباً رسیده‌ای؛ پشتکارت دارد نتیجه می‌دهد","خستگی، نگرانی یا وسوسه‌ی رها کردن","همین‌جا ول نکن"],
+["Ten","ده","اوج و پایان چرخه","یک چرخه کامل می‌شود؛ یا با نتیجه یا با بار سنگینی","بار سنگین یا کاری ناتمام؛ باید سبک‌تر شوی","مسئولیت‌هایت را تقسیم کن"],
+["Page","سرباز","پیام و کنجکاوی","خبر تازه، فرصت یادگیری یا شروعی با ذوق","بی‌تجربگی، بی‌توجهی یا خبری که دیر رسیده","کنجکاو بمان و بیاموز"],
+["Knight","سوار","حرکت و شتاب","اقدامی قاطع و پرانرژی به سمت هدف","عجله، بی‌ثباتی یا اقدام بدون نقشه","سرعت را با برنامه همراه کن"],
+["Queen","ملکه","بلوغ و درک","تسلط و گرمای درونی؛ هدایت با فهم و حس","وابستگی، حساسیت زیاد یا کنترل پنهان","با اعتماد به درک خودت عمل کن"],
+["King","شاه","تسلط و رهبری","پختگی و اقتدار؛ تصمیم گرفتن با کنترل و آگاهی","سخت‌گیری، تسلط افراطی یا ضعف در رهبری","با آرامش رهبری کن"]
+];
+S.forEach(s=>R.forEach((r,i)=>{
+  const n=String(i+1).padStart(2,"0");
+  C.push([100+C.length,r[0]+" of "+s[0],r[1]+" "+s[1],s[2],s[3],s[5]+n,r[2],
+    r[3]+"، در حوزه‌ی "+s[6],r[4]+"، در حوزه‌ی "+s[6],r[5],s[4]]);
+}));
+const WF=(c)=>c[5].startsWith("RWS")?W(c[5]):W(c[5]);
+const POS=[
+["آینه‌ی درونت","حسی که نسبت به خودت داری"],
+["آرزوی دلت","چیزی که بیشتر از همه می‌خواهی"],
+["سایه‌ی ترس‌ها","ترس‌هایت"],
+["یار و پشتیبانت","آنچه به نفع توست"],
+["سد راهت","آنچه بر خلاف توست"],
+["افق پیش‌رو","آنچه احتمالاً پیش می‌آید"]
+];
+const HEAD=[
+k=>`حسِ درونی تو نسبت به این موضوع از جنس «${k}» است.`,
+k=>`عمیق‌ترین خواسته‌ی تو «${k}» است.`,
+k=>`ترس‌هایت حول «${k}» می‌چرخد.`,
+k=>`چیزی که اکنون از تو حمایت می‌کند «${k}» است.`,
+k=>`چیزی که بر سر راهت قرار گرفته «${k}» است.`,
+k=>`اگر مسیر فعلی ادامه پیدا کند، احتمالاً «${k}» پیش می‌آید.`
+];
+const REV=[
+"چون کارت وارونه آمده، این حس هنوز کامل بیان نشده یا آن را سرکوب می‌کنی.",
+"وارونه بودن کارت یعنی این خواسته هنوز برایت کاملاً روشن یا در دسترس نیست.",
+"وارونه بودن کارت نشان می‌دهد این ترس رو به کم‌رنگ شدن است یا بیشتر ذهنی است تا واقعی.",
+"وارونه بودن کارت یعنی این نقطه‌ی قوت هنوز کامل فعال نشده و باید آن را بیدار کنی.",
+"وارونه بودن کارت یعنی این مانع موقتی است و با آگاهی از آن عبور می‌کنی.",
+"وارونه بودن کارت یعنی نتیجه با تأخیر یا به شکلی متفاوت می‌آید و هنوز می‌توانی مسیرش را تغییر دهی."
+];
+const T={
+love:{re:/عشق|عاشق|رابطه|ازدواج|دوست|قلب|احساس|love/i,n:"عشق و رابطه",
+L:["در رابطه‌ها، این حس تعیین می‌کند چقدر خودت را نشان می‌دهی و چقدر اجازه‌ی نزدیک شدن می‌دهی.","در عشق، این همان نیاز عمیق به دیده شدن، امنیت و پذیرفته شدن است.","ترس‌های عاشقانه معمولاً ریشه در ترس از رها شدن، قضاوت یا تکرار زخمی قدیمی دارند.","در رابطه، این همان نقطه‌ی قوتی است که دیگران را به تو نزدیک می‌کند.","در رابطه، مانع بیشتر از الگوهای درونیِ خودت می‌آید تا از طرف مقابل.","در مسیر رابطه، اگر صادق بمانی، این چیزی است که شکل می‌گیرد."],
+A:["احساست را صادقانه بیان کن","دلیل ترست را با خودت روشن کن","الگوی تکراری‌ات در رابطه‌ها را بشناس"]},
+work:{re:/کار|شغل|پروژه|کسب|یوتیوب|ویدیو|ادیت|محتوا|کانال|job|work/i,n:"کار و پروژه",
+L:["در کار و پروژه، این حس انگیزه، ریسک‌پذیری و پشتکارت را تعیین می‌کند.","در مسیر کاری، این همان چیزی است که به تلاشت معنا می‌دهد: شهرت، استقلال یا ثبات.","ترس‌های کاری معمولاً ترس از شکست، دیده نشدن یا مقایسه با دیگران است.","در پروژه‌ات، این منبع اصلی پیشرفت است؛ روی آن حساب کن.","در کار، مانع معمولاً ترکیبی از بی‌ثباتی، ترس و شرایط بیرونی است.","برای پروژه‌ات، این نتیجه‌ی محتمل ادامه‌ی همین روند است."],
+A:["برای کارت یک برنامه‌ی هفتگی بنویس","یک پروژه‌ی کوچک را کامل کن و منتشر کن","از مخاطب واقعی بازخورد بگیر"]},
+money:{re:/پول|مالی|درآمد|سرمایه|خرید|money/i,n:"مسائل مالی",
+L:["در مسائل مالی، این حس رابطه‌ی تو با پول و امنیت را شکل می‌دهد.","در پول، این همان چیزی است که پشت خواسته‌ی ثروت قرار دارد: امنیت یا آزادی.","ترس‌های مالی معمولاً ترس از کمبود و نداشتن پشتوانه است.","از نظر مالی، این تکیه‌گاه توست.","در امور مالی، مانع می‌تواند الگوی خرج یا ریسکی ناآگاهانه باشد.","از نظر مالی، این جهتی است که در ادامه‌ی روند فعلی محتمل است."],
+A:["یک بودجه‌ی ساده بنویس","پس‌اندازی کوچک اما ثابت شروع کن","پیش از ریسک بزرگ مشورت بگیر"]},
+study:{re:/درس|کنکور|امتحان|دانشگاه|مطالعه|یادگیری|نمره|زیست|ژنتیک/i,n:"درس و تحصیل",
+L:["در درس، این حس مستقیماً روی تمرکز و اعتماد‌به‌نفست اثر می‌گذارد.","در تحصیل، این همان هدف واقعی پشت تلاش‌های توست.","ترس‌های درسی معمولاً ترس از شکست، مقایسه و کافی نبودن است.","در یادگیری، این نقطه‌ی قوت واقعی توست.","در درس، مانع می‌تواند بی‌نظمی، خستگی یا فشار ذهنی باشد.","در مسیر درسی، اگر روندت ادامه پیدا کند، این نتیجه محتمل است."],
+A:["برنامه‌ی مطالعه‌ی واقع‌بینانه بچین","اشتباهاتت را یادداشت و مرور کن","استراحت را جدی بگیر"]},
+health:{re:/سلامت|بدن|روح|آرامش|استرس|خواب/i,n:"سلامت و آرامش",
+L:["در سلامت و آرامش، این حس بازتاب رابطه‌ی تو با بدن و ذهنت است.","این همان نیاز عمیق به آرامش و تعادل است.","ترس‌ها در اینجا معمولاً ترس از ناتوانی و از دست دادن کنترل است.","برای آرامشت، این تکیه‌گاه درونی توست.","مانع اغلب فشار انباشته و بی‌توجهی به نیازهای بدن است.","برای سلامتت، اگر از خودت مراقبت کنی، این مسیر محتمل است."],
+A:["خواب و استراحتت را اولویت بده","یک عادت آرامش‌بخش ثابت بساز","اگر نگرانی جسمی داری، با پزشک مشورت کن"]},
+gen:{re:/$^/,n:"مسیر کلی زندگی",
+L:["این حس رنگ کلی نگاهت به موضوع را می‌سازد.","این همان هدف واقعی زیر سطح نیت توست.","ترس‌ها معمولاً سایه‌ی چیزی هستند که برایت مهم است.","این نقطه‌ی اتکای توست.","این مانع بیشتر از آنکه بیرونی باشد، از الگوهای ذهنی می‌آید.","این جهتی است که اگر همین مسیر ادامه پیدا کند شکل می‌گیرد."],
+A:["نیتت را در یک جمله‌ی روشن بنویس","در ۴۸ ساعت آینده یک قدم عملی بردار","روی چیزی که می‌توانی کنترل کنی تمرکز کن"]}
+};
+const EL={f:"آتش (اراده و عمل)",w:"آب (احساس)",a:"هوا (ذهن و تصمیم)",e:"خاک (واقعیت و ماده)"};
+const $=id=>document.getElementById(id);
+let deck=[],sel=[],intent="";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function topic(t){for(const k in T)if(k!=="gen"&&T[k].re.test(t))return k;return"gen"}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){["s1","s2","s3"].forEach(s=>$(s).classList.toggle("hide",s!==id))}
+function spread(){
+  deck=shuffle(C.map((_,i)=>i)).slice(0,30);sel=[];$("fan").innerHTML="";
+  deck.forEach((_,k)=>{const d=document.createElement("div");d.className="back";d.onclick=()=>pick(k);$("fan").appendChild(d)});
+  upd()
+}
+function upd(){
+  $("hint").textContent=sel.length<6?`کارت ${sel.length+1} از ۶: ${POS[sel.length][0]} (${POS[sel.length][1]})`:"هر ۶ کارت انتخاب شد";
+  $("read").disabled=sel.length!==6;
+  [...$("fan").children].forEach((d,k)=>{const p=sel.indexOf(k);d.classList.toggle("sel",p>-1);d.innerHTML=p>-1?`<span class="n">${p+1}</span>`:""})
+}
+function pick(k){const p=sel.indexOf(k);if(p>-1)sel.splice(p,1);else if(sel.length<6)sel.push(k);upd()}
+function face(c,rev){
+  return `<div class="face ${rev?"rev":""}" style="background:linear-gradient(160deg,hsl(${c[4]},55%,32%),hsl(${(c[4]+40)%360},60%,14%))"><div class="em">${c[2]}</div><div class="nm">${c[1]}</div><img alt="${c[1]}" src="${W(c[5])}" onerror="this.remove()"></div>`
+}
+// تفسیر هوش مصنوعی (فقط وقتی صفحه داخل Claude باز شده باشد)
+async function askAI(cards){
+  const lines=cards.map((x,i)=>`${i+1}. جایگاه «${POS[i][1]}»: ${x.c[2]} (${x.c[1]}) - ${x.rev?"وارونه":"مستقیم"} - ${x.c[0]<22?"آرکان بزرگ":"آرکان کوچک"} - مفهوم کلیدی: ${x.c[6]}`).join("\n");
+  const prompt=`تو یک تاروت‌خوان بسیار باتجربه، دقیق و مهربان هستی. به فارسی روان، ساده و درست بنویس؛ بدون غلط املایی و بدون جمله‌ی نامفهوم.
+نیت دقیق پرسشگر: «${intent}»
+شش کارت با این ترتیب آمده است:
+${lines}
+دستور کار:
+1) برای هر کارت یک تفسیر ۱۲۰ تا ۱۸۰ کلمه‌ای بنویس. تفسیر باید مستقیماً به جزئیات خودِ نیت (کلمه‌ها، موقعیت و موضوع مشخصی که پرسشگر نوشته) وصل باشد، نه کلی‌گویی. جایگاه کارت و مستقیم یا وارونه بودنش را در نظر بگیر و یک پیشنهاد عملی و مشخص بده.
+2) بخش «ارتباط کارت‌ها» بنویس با ۳ تا ۴ مورد، هرکدام ۶۰ تا ۱۰۰ کلمه: رابطه‌ی کارت ۲ (خواسته) با کارت ۳ (ترس)، رابطه‌ی کارت ۴ (یار) با کارت ۵ (مانع)، رابطه‌ی کارت ۱ (حس درونی) با کارت ۶ (نتیجه)، و الگوی کلی (تعداد آرکان بزرگ، خاندان غالب، کارت‌های وارونه، ترکیب‌های مهم). هر مورد هم باید به نیت پرسشگر وصل باشد.
+3) یک جمع‌بندی ۱۵۰ تا ۲۲۰ کلمه‌ای بنویس و سه قدم عملی کوتاه و مشخص پیشنهاد بده.
+درباره‌ی مرگ، بیماری، پزشکی یا مسائل حقوقی قطعی‌گویی نکن و بگو فال برای الهام گرفتن است نه پیش‌بینی قطعی.
+خروجی فقط JSON باشد، بدون هیچ توضیح اضافه، با این شکل:
+{"cards":["تفسیر کارت ۱","...","تفسیر کارت ۶"],"combos":[{"title":"عنوان کوتاه","text":"..."}],"summary":"...","steps":["قدم ۱","قدم ۲","قدم ۳"]}`;
+  const ok=r=>r&&Array.isArray(r.cards)&&r.cards.length===6&&Array.isArray(r.combos)&&r.summary&&Array.isArray(r.steps);
+  // داخل Claude
+  if(window.claude){
+    try{
+      const sample=await claude.use("sample");
+      if(sample){const r=await sample.json(prompt,{modelTier:"complex",cache:false});if(ok(r))return r}
+    }catch(e){}
+  }
+  // روی GitHub: Puter.js (بدون کلید و بدون سرور؛ کاربر با حساب رایگان Puter وارد می‌شود)
+  if(window.puter){
+    try{
+      const resp=await puter.ai.chat(prompt,{model:"claude-sonnet-4-6"});
+      const c=resp&&resp.message?resp.message.content:resp;
+      let t=typeof c==="string"?c:Array.isArray(c)?c.map(b=>b.text||"").join(""):"";
+      t=t.replace(/```json|```/g,"");
+      const a=t.indexOf("{"),b=t.lastIndexOf("}");
+      if(a>-1&&b>a){const r=JSON.parse(t.slice(a,b+1));if(ok(r))return r}
+    }catch(e){}
+  }
+  return null
+}
+function renderAI(cards,r){
+  cards.forEach((x,i)=>box(`${POS[i][0]}: ${x.c[2]}${x.rev?" (وارونه)":""}`,x.c[1]+" · "+POS[i][1],[esc(r.cards[i])]));
+  box("ارتباط کارت‌ها",null,r.combos.slice(0,5).map(m=>`<b>${esc(m.title||"")}</b><br>${esc(m.text||"")}`));
+  box("جمع‌بندی",null,[esc(r.summary),"<b>سه قدم پیشنهادی:</b>",r.steps.slice(0,3).map((t,i)=>`${i+1}. ${esc(t)}`).join("<br>"),"<small>این فال برای الهام گرفتن است، نه پیش‌بینی قطعی.</small>"],"int")
+}
+function reveal(){
+  const tp=topic(intent),tt=T[tp],I=esc(intent.length>70?intent.slice(0,70)+"…":intent);
+  const cards=sel.map(k=>({c:C[deck[k]],rev:Math.random()<.3}));
+  $("itBox").innerHTML=`<small>نیت تو</small><div>${esc(intent)}</div><small>حوزه‌ی تشخیص‌داده‌شده: ${tt.n}</small>`;
+  $("slots").innerHTML=cards.map((x,i)=>`<div class="slot"><div class="lab">${POS[i][0]}<small>${POS[i][1]}</small></div><div class="flip"><div class="inner" id="in${i}"><div class="back"></div>${face(x.c,x.rev)}</div></div></div>`).join("");
+  $("out").innerHTML="";show("s3");window.scrollTo(0,0);
+  const ai=askAI(cards);
+  cards.forEach((_,i)=>setTimeout(()=>$("in"+i).classList.add("on"),500+i*900));
+  setTimeout(async()=>{
+    $("out").innerHTML='<div class="box load">در حال نوشتن تفسیر دقیق بر اساس نیت تو... ممکن است حدود یک دقیقه طول بکشد. اگر پنجره‌ی ورود به Puter باز شد، با حساب رایگانش وارد شو.</div>';
+    const r=await ai;
+    $("out").innerHTML="";
+    if(r)renderAI(cards,r);else renderBuiltIn(cards,tt,I)
+  },500+6*900+800)
+}
+function box(h,sm,ps,cls){const el=document.createElement("div");el.className="box"+(cls?" "+cls:"");el.innerHTML=`<h3>${h}</h3>${sm?`<small>${sm}</small>`:""}${ps.map(p=>`<p>${p}</p>`).join("")}`;$("out").appendChild(el)}
+function renderBuiltIn(cards,tt,I){
+  cards.forEach((x,i)=>{const c=x.c;
+    box(`${POS[i][0]}: ${c[2]}${x.rev?" (وارونه)":""}`,c[1]+" · "+POS[i][1],[
+      `درباره‌ی «${I}»: ${HEAD[i](c[6])} ${x.rev?c[8]:c[7]}.`,
+      x.rev?REV[i]:"",tt.L[i],`<b>راهنما:</b> ${c[9]}.`].filter(Boolean))});
+  const cnt={f:0,w:0,a:0,e:0};cards.forEach(x=>cnt[x.c[10]]++);
+  const dom=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  const rv=cards.filter(x=>x.rev).length;
+  const [feel,want,fear,pro,con,out]=cards.map(x=>x.c);
+  const s=[
+    `در مجموع، موضوع «${I}» در حوزه‌ی ${tt.n} با کارت‌های ${cards.map(x=>x.c[2]).join("، ")} توضیح داده می‌شود.`,
+    `عنصر غالب فال ${EL[dom]} است؛ یعنی ${dom==="f"?"این موضوع بیشتر به اراده، اقدام و انرژی خودت گره خورده است.":dom==="w"?"احساسات و شهودت نقش اصلی را بازی می‌کنند.":dom==="a"?"افکار و تصمیم‌هایت مهم‌ترین عامل‌اند.":"عوامل واقعی و عملی مثل زمان، منابع و ثبات مهم‌ترند."}`,
+    rv===0?"هیچ‌کدام از کارت‌ها وارونه نیامد؛ انرژی روان است و پیام‌ها روشن‌اند.":rv>=4?`${rv} کارت وارونه آمد؛ این یعنی اکنون دوره‌ی بازنگری و آماده‌سازی است.`:`${rv} کارت وارونه آمد؛ بخشی از مسیر روان است و بخشی به آگاهی بیشتر نیاز دارد.`,
+    want[10]===fear[10]?`خواسته‌ات (${want[2]}) و ترست (${fear[2]}) از یک جنس‌اند؛ یعنی ترس تو دقیقاً حول چیزی است که بیشتر از همه می‌خواهی و این نشانه‌ی اهمیت آن برای توست.`:`خواسته‌ات (${want[2]}) و ترست (${fear[2]}) از دو جنس متفاوت‌اند؛ فاصله‌ی میان این دو همان جایی است که باید رویش کار کنی.`,
+    `نقطه‌ی قوتت (${pro[2]}) با مانعت (${con[2]}) روبه‌رو می‌شود. ${cards[3].rev?"چون نقطه‌ی قوتت هنوز کامل فعال نشده، ابتدا باید آن را بیدار کنی. ":""}${cards[4].rev?"چون کارت مانع وارونه آمده، قدرتش کمتر از چیزی است که فکر می‌کنی.":"مانع را جدی بگیر، اما دلیلی برای توقف نیست."}`,
+    `نتیجه‌ی محتمل (${out[2]}${cards[5].rev?"، وارونه":""}) نشان می‌دهد «${out[6]}» در راه است. فال نقشه‌ای احتمالی است و با تصمیم‌های تو تغییر می‌کند.`];
+  box("تفسیر کلی",null,[...s,"<b>سه قدم پیشنهادی:</b>",`۱. ${tt.A[0]}<br>۲. ${tt.A[1]}<br>۳. ${tt.A[2]}`,"<small>این فال برای الهام گرفتن است، نه پیش‌بینی قطعی.</small>"],"int")
+}
+$("go").onclick=()=>{intent=$("intent").value.trim();if(!intent){$("intent").focus();return}spread();show("s2")};
+$("shuf").onclick=spread;
+$("read").onclick=reveal;
+$("again").onclick=()=>{$("intent").value="";show("s1")};
+</script>
+</body>
+</html>
